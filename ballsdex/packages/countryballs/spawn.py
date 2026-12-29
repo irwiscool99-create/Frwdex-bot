@@ -176,7 +176,7 @@ class SpawnManager(BaseSpawnManager):
             return False
 
         # at this point, the goal is reached
-        if delta_t < 600:
+        if delta_t < 60:
             # wait for at least 10 minutes before spawning
             return False
 

@@ -17,6 +17,15 @@ services:
     restart: "no"
     image: ballsdex
     build: .
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    volumes:
+      - ./admin_panel/media:/opt/venv/lib/python3.14/site-packages/media:rw
+      - "./logs/:/var/log/ballsdex/:rw"
+      - "./config:/code/admin_panel/config:ro"
+      - "./extra:/code/extra:ro"
+      - "./admin_panel/media:/code/admin_panel/media:rw"
     environment:
       - *postgres-url
       - *django-settings
@@ -29,11 +38,6 @@ services:
     #   - "127.0.0.1:15260:15260"
     networks:
       - internal
-    volumes:
-      - "./logs/:/var/log/ballsdex/:rw"
-      - "./config:/code/admin_panel/config:ro"
-      - "./extra:/code/extra:ro"
-      - "./admin_panel/media:/code/admin_panel/media:rw"
     tty: true
     command: python3 -m ballsdex --dev
 
@@ -63,6 +67,16 @@ services:
   admin-panel:
     image: ballsdex
     build: .
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    volumes:
+      - ./admin_panel/media:/opt/venv/lib/python3.14/site-packages/media:rw
+      - "./logs/:/var/log/ballsdex/:rw"
+      - "./config:/code/admin_panel/config:ro"
+      - "./extra:/code/extra:ro"
+      - "./admin_panel/templates:/code/admin_panel/templates:ro"
+      - "./admin_panel/media:/code/admin_panel/media:rw"
     hostname: admin-panel
     networks:
       - internal
@@ -75,12 +89,6 @@ services:
         condition: service_completed_successfully
       postgres-db:
         condition: service_healthy
-    volumes:
-      - "./logs/:/var/log/ballsdex/:rw"
-      - "./config:/code/admin_panel/config:ro"
-      - "./extra:/code/extra:ro"
-      - "./admin_panel/templates:/code/admin_panel/templates:ro"
-      - "./admin_panel/media:/code/admin_panel/media:rw"
     tty: true
     command: "python3 -m uvicorn admin_panel.asgi:application --host 0.0.0.0"
 
@@ -103,15 +111,19 @@ services:
   migration:
     image: ballsdex
     build: .
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    volumes:
+      - ./admin_panel/media:/opt/venv/lib/python3.14/site-packages/media:rw
+      - "./config:/code/admin_panel/config:ro"
+      - "./extra:/code/extra:rw"
     networks:
       - internal
     environment:
       - *postgres-url
       - *django-settings
       - "STATIC_ROOT=/var/www/ballsdex/static"
-    volumes:
-      - "./config:/code/admin_panel/config:ro"
-      - "./extra:/code/extra:rw"
     depends_on:
       postgres-db:
         condition: service_healthy

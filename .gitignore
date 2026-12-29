@@ -45,3 +45,8 @@ extra/*
 .gitmodules
 .env
 db.sqlite3
+
+config/
+pgbackups/
+media/
+docker-compose.yml.bak
